@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tesla Inc | Premium Tesla Dealership</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Stripe Payment Integration -->
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --tesla-red: #e31937;
+            --dark-bg: #171a20;
+            --light-bg: #f4f4f4;
+            --text-dark: #393c41;
+            --text-light: #ffffff;
+            --accent: #5c5d61;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            color: var(--text-dark);
+            background-color: #fff;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Header Styles */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-light);
+        }
+
+        .logo span {
+            color: var(--tesla-red);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav ul li {
+            margin-left: 30px;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: var(--text-light);
+            font-weight: 500;
+            font-size: 16px;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        nav ul li a:hover {
+            color: var(--tesla-red);
+        }
+
+        nav ul li a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--tesla-red);
+            transition: width 0.3s ease;
+        }
+
+        nav ul li a:hover::after {
+            width: 100%;
+        }
+
+        /* Language Dropdown */
+        .language-dropdown {
+            position: relative;
+            margin-left: 30px;
+        }
+
+        .language-dropdown select {
+            appearance: none;
+            padding: 8px 30px 8px 10px;
+            border: none;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            font-size: 16px;
+            font-weight: 500;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .language-dropdown select:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .language-dropdown select option {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+        }
+
+        .language-dropdown::after {
+            content: '\25BC';
+            position: absolute;
+            top: 50%;
+            right: 10px;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            pointer-events: none;
+        }
+
+        /* Hamburger Menu */
+        .hamburger {
+            display: none;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            z-index: 1001;
+        }
+
+        .hamburger span {
+            display: block;
+            width: 25px;
+            height: 3px;
+            background-color: var(--text-light);
+            margin: 5px 0;
+            transition: all 0.3s ease;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(48, 47, 47, 0.5)), url('tesla3.jpg') no-repeat center center/cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: var(--text-light);
+            padding: 0 20px;
+        }
+
+        .hero h2 {
+            font-size: 4rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            max-width: 700px;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 40px;
+            background-color: var(--tesla-red);
+            color: var(--text-light);
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            border: 2px solid var(--tesla-red);
+        }
+
+        .btn:hover {
+            background-color: transparent;
+            color: var(--text-light);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--text-light);
+            margin-left: 20px;
+        }
+
+        .btn-outline:hover {
+            background-color: var(--tesla-red);
+        }
+
+        /* Section Styles */
+        section {
+            padding: 100px 40px;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 70px;
+        }
+
+        .section-title h2 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.5rem;
+            color: var(--dark-bg);
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title h2::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background-color: var(--tesla-red);
+        }
+
+        /* Featured Models */
+        .models {
+            background-color: var(--light-bg);
+        }
+
+        .models-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .model-card {
+            background-color: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .model-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .model-img {
+            height: 250px;
+            overflow: hidden;
+        }
+
+        .model-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .model-card:hover .model-img img {
+            transform: scale(1.1);
+        }
+
+        .model-info {
+            padding: 25px;
+        }
+
+        .model-info h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .model-info p {
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+
+        .model-specs {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .spec {
+            text-align: center;
+        }
+
+        .spec .value {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--dark-bg);
+        }
+
+        .spec .label {
+            font-size: 0.9rem;
+            color: var(--accent);
+        }
+
+        /* Why Choose Us */
+        .features {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+        }
+
+        .features .section-title h2 {
+            color: var(--text-light);
+        }
+
+        .features-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature {
+            text-align: center;
+            padding: 30px;
+            border-radius: 10px;
+            background-color: rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .feature:hover {
+            transform: translateY(-10px);
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .feature i {
+            font-size: 3rem;
+            color: var(--tesla-red);
+            margin-bottom: 20px;
+        }
+
+        .feature h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        /* Order Now Section */
+        .order {
+            background-color: var(--light-bg);
+        }
+
+        .order-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .order-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .order-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+        }
+
+        .order-info p {
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .order-form {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: 'Roboto', sans-serif;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            height: 120px;
+            resize: vertical;
+        }
+
+        /* Payment Form */
+        .payment-form {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border: 1px solid #eee;
+        }
+
+        #card-element {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: white;
+        }
+
+        /* Become Partner Section */
+        .partner {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+        }
+
+        .partner .section-title h2 {
+            color: var(--text-light);
+        }
+
+        .partner-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .partner-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .partner-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+        }
+
+        .partner-info p {
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .partner-form {
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 40px;
+            border-radius: 10px;
+        }
+
+        /* Testimonials */
+        .testimonials {
+            background-color: var(--light-bg);
+        }
+
+        .testimonials-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .testimonial {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            position: relative;
+        }
+
+        .testimonial::before {
+            content: '"';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 5rem;
+            color: var(--tesla-red);
+            opacity: 0.2;
+            font-family: serif;
+        }
+
+        .testimonial p {
+            margin-bottom: 20px;
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        .client {
+            display: flex;
+            align-items: center;
+        }
+
+        .client img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 15px;
+        }
+
+        .client-info h4 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .client-info p {
+            color: var(--accent);
+            margin: 0;
+            font-style: normal;
+        }
+
+        /* WhatsApp Button */
+        .whatsapp-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background-color: #25D366;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 30px;
+            text-decoration: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+
+        .whatsapp-btn:hover {
+            transform: scale(1.1);
+            background-color: #128C7E;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            padding: 60px 40px 30px;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-col h3 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .footer-col h3::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background-color: var(--tesla-red);
+        }
+
+        .footer-col p {
+            margin: 15px 0;
+            line-height: 1.6;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            background-color: var(--tesla-red);
+            transform: translateY(-5px);
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-col ul li a {
+            color: #bbb;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer-col ul li a:hover {
+            color: var(--tesla-red);
+            padding-left: 5px;
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 992px) {
+            .order-container,
+            .partner-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero h2 {
+                font-size: 3rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 15px 20px;
+            }
+            
+            nav {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 70%;
+                height: 100vh;
+                background-color: var(--dark-bg);
+                transition: all 0.4s ease;
+                padding: 80px 30px 30px;
+            }
+            
+            nav.active {
+                right: 0;
+            }
+            
+            nav ul {
+                flex-direction: column;
+            }
+            
+            nav ul li {
+                margin: 0 0 20px 0;
+            }
+            
+            .hamburger {
+                display: block;
+            }
+            
+            .hamburger.active span:nth-child(1) {
+                transform: rotate(45deg) translate(5px, 5px);
+            }
+            
+            .hamburger.active span:nth-child(2) {
+                opacity: 0;
+            }
+            
+            .hamburger.active span:nth-child(3) {
+                transform: rotate(-45deg) translate(7px, -6px);
+            }
+            
+            .language-dropdown {
+                margin-left: 0;
+                margin-top: 20px;
+            }
+            
+            .hero h2 {
+                font-size: 2.5rem;
+            }
+            
+            .hero p {
+                font-size: 1.2rem;
+            }
+            
+            .btn {
+                padding: 12px 30px;
+            }
+            
+            section {
+                padding: 80px 20px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero h2 {
+                font-size: 2rem;
+            }
+            
+            .section-title h2 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <h1>TESLA <span>Inc</span></h1>
+        </div>
+        <nav id="nav">
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="fleet.html">Fleets</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li><a href="job.html">Work with Us</a></li>
+                <li><a href="partner.html">Partners & Investors</a></li>
+                <!-- Language Dropdown -->
+                <li class="language-dropdown">
+                    <select id="language-select" onchange="translatePage()">
+                        <option value="en">English 🇺🇸</option>
+                        <option value="de">German 🇩🇪</option>
+                        <option value="fr">French 🇫🇷</option>
+                        <option value="zh">Chinese 🇨🇳</option>
+                        <option value="it">Italian 🇮🇹</option>
+                        <option value="ru">Russian 🇷🇺</option>
+                    </select>
+                </li>
+            </ul>
+        </nav>
+        <button class="hamburger" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h2>ELECTRIFY YOUR JOURNEY</h2>
+        <p>Experience the future of driving with Tesla's premium lineup of electric vehicles</p>
+        <div>
+            <a href="#order" class="btn">Order Now</a>
+            <a href="#testimonials" class="btn btn-outline">Test Drive</a>
+        </div>
+    </section>
+
+    <!-- Featured Models -->
+    <section class="models" id="models">
+        <div class="section-title">
+            <h2>Featured Models</h2>
+        </div>
+        <div class="models-container">
+            <div class="model-card">
+                <div class="model-img">
+                    <img src="tesla.jpg" alt="Model S">
+                </div>
+                <div class="model-info">
+                    <h3>Model S</h3>
+                    <p>Plaid - The quickest car in production</p>
+                    <div class="model-specs">
+                        <div class="spec">
+                            <div class="value">396mi</div>
+                            <div class="label">Range</div>
+                        </div>
+                        <div class="spec">
+                            <div class="value">1.99s</div>
+                            <div class="label">0-60 mph</div>
+                        </div>
+                        <div class="spec">
+                            <div class="value">200mph</div>
+                            <div class="label">Top Speed</div>
+                        </div>
+                    </div>
+                    <a href="#order" class="btn">Reserve Now</a>
+                </div>
+            </div>
+            <div class="model-card">
+                <div class="model-img">
+                    <img src="tesla2.jpg" alt="Model 3">
+                </div>
+                <div class="model-info">
+                    <h3>Model 3</h3>
+                    <p>Performance - Electric for everyone</p>
+                    <div class="model-specs">
+                        <div class="spec">
+                            <div class="value">315mi</div>
+                            <div class="label">Range</div>
+                        </div>
+                        <div class="spec">
+                            <div class="value">3.1s</div>
+                            <div class="label">0-60 mph</div>
+                        </div>
+                        <div class="spec">
+                            <div class="value">162mph</div>
+                            <div class="label">Top Speed</div>
+                        </div>
+                    </div>
+                    <a href="#order" class="btn">Reserve Now</a>
+                </div>
+            </div>
+            <div class="model-card">
+                <div class="model-img">
+                    <img src="tesla3.jpg" alt="Model X">
+                </div>
+                <div class="model-info">
+                    <h3>Model X</h3>
+                    <p>Plaid - The ultimate family vehicle</p>
+                    <div class="model-specs">
+                        <div class="spec">
+                            <div class="value">348mi</div>
+                            <div class="label">Range</div>
+                        </div>
+                        <div class="spec">
+                            <div class="value">2.5s</div>
+                            <div class="label">0-60 mph</div>
+                        </div>
+                        <div class="spec">
+                            <div class="value">163mph</div>
+                            <div class="label">Top Speed</div>
+                        </div>
+                    </div>
+                    <a href="#order" class="btn">Reserve Now</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us -->
+    <section class="features" id="features">
+        <div class="section-title">
+            <h2>Why Choose Tesla Inc</h2>
+        </div>
+        <div class="features-container">
+            <div class="feature">
+                <i class="fas fa-bolt"></i>
+                <h3>Instant Delivery</h3>
+                <p>Get your Tesla delivered within 48 hours with our premium delivery service</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-shield-alt"></i>
+                <h3>Extended Warranty</h3>
+                <p>Enjoy up to 8 years of warranty on battery and drive unit</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-charging-station"></i>
+                <h3>Free Charging</h3>
+                <p>One year of free supercharging at any Tesla station</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-cogs"></i>
+                <h3>Premium Service</h3>
+                <p>24/7 customer support and mobile service technicians</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Order Now Section -->
+    <section class="order" id="order">
+        <div class="section-title">
+            <h2>Order Your Tesla</h2>
+        </div>
+        <div class="order-container">
+            <div class="order-info">
+                <h3>Reserve Your Dream Car</h3>
+                <p>Secure your Tesla with a fully refundable reservation fee. Our team will contact you within 24 hours to finalize your order and delivery details.</p>
+                <p>Experience the thrill of electric driving with zero emissions and cutting-edge technology.</p>
+            </div>
+            <div class="order-form">
+                <h3>Order Form</h3>
+                <form id="order-form" method="POST" action="https://formspree.io/f/xldplobw">
+                    <div class="form-group">
+                        <label for="model">Select Model</label>
+                        <select id="model" name="model" required>
+                            <option value="">Choose a model</option>
+                            <option value="model_s">Model S - $89,990</option>
+                            <option value="model_3">Model 3 - $42,990</option>
+                            <option value="model_x">Model X - $99,990</option>
+                            <option value="model_y">Model Y - $54,990</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="color">Exterior Color</label>
+                        <select id="color" name="color" required>
+                            <option value="">Select color</option>
+                            <option value="pearl_white">Pearl White</option>
+                            <option value="solid_black">Solid Black</option>
+                            <option value="midnight_silver">Midnight Silver</option>
+                            <option value="deep_blue">Deep Blue</option>
+                            <option value="red">Red Multi-Coat</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="interior">Interior</label>
+                        <select id="interior" name="interior" required>
+                            <option value="">Select interior</option>
+                            <option value="black">All-Black</option>
+                            <option value="white">Black and White</option>
+                            <option value="cream">Cream</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="wheels">Wheels</label>
+                        <select id="wheels" name="wheels" required>
+                            <option value="">Select wheels</option>
+                            <option value="aero">18" Aero Wheels</option>
+                            <option value="sport">19" Sport Wheels</option>
+                            <option value="turbine">21" Turbine Wheels</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="autopilot">Autopilot</label>
+                        <select id="autopilot" name="autopilot" required>
+                            <option value="none">No Autopilot</option>
+                            <option value="basic">Basic Autopilot</option>
+                            <option value="full">Full Self-Driving Capability</option>
+                        </select>
+                    </div>
+                    <!-- Payment Section -->
+                    <div class="payment-form">
+                        <h4>Payment Details</h4>
+                        <div class="form-group">
+                            <label for="card-holder">Card Holder Name</label>
+                            <input type="text" id="card-holder" name="card-holder" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Card Details</label>
+                            <div id="card-element"></div>
+                        </div>
+                        <button type="submit" class="btn" id="submit-order">Complete Order</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials" id="testimonials">
+        <div class="section-title">
+            <h2>Customer Experiences</h2>
+        </div>
+        <div class="testimonials-container">
+            <div class="testimonial">
+                <p>"The buying experience at Tesla Inc was exceptional. Their team guided me through every step and my Model 3 was delivered within 2 days!"</p>
+                <div class="client">
+                    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Client">
+                    <div class="client-info">
+                        <h4>Michael Anderson</h4>
+                        <p>Model 3 Owner</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial">
+                <p>"As a partner with Tesla Inc for over a year, I've been impressed with their support and training. Our dealership has seen 200% growth in EV sales."</p>
+                <div class="client">
+                    <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Client">
+                    <div class="client-info">
+                        <h4>Sarah Johnson</h4>
+                        <p>Partner Dealership Owner</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial">
+                <p>"The charging package and extended warranty made my purchase decision easy. My Model S has been flawless for 18 months and counting."</p>
+                <div class="client">
+                    <img src="https://randomuser.me/api/portraits/men/67.jpg" alt="Client">
+                    <div class="client-info">
+                        <h4>Robert Chen</h4>
+                        <p>Model S Owner</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WhatsApp Button -->
+    <a href="https://wa.me/1234567890" class="whatsapp-btn" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-col">
+                <h3>Tesla Inc</h3>
+                <p>Premium Tesla dealership committed to accelerating the world's transition to sustainable energy through exceptional customer experiences.</p>
+                <div class="social-links">
+                    <a href="https://www.facebook.com/TeslaNAmerpica/"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://www.twitter.com//tesla_na/"><i class="fab fa-twitter"></i></a>
+                    <a href="https://www.instagram.com/teslamotors/"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h3>Showrooms</h3>
+                <ul>
+                    <li><a href="#">New York</a></li>
+                    <li><a href="#">Los Angeles</a></li>
+                    <li><a href="#">Miami</a></li>
+                    <li><a href="#">Chicago</a></li>
+                    <li><a href="#">Dallas</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="fleet.html">Fleets</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="job.html">Work with Us</a></li>
+                    <li><a href="partner.html">Partners & Investors</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Contact Us</h3>
+                <p><i class="fas fa-map-marker-alt"></i> Palo Alto, California, USA</p>
+                <p><i class="fas fa-phone"></i> +1 (800) TES-LAIN</p>
+                <p><i class="fas fa-envelope"></i> Teslaincfoundation@outlook.com</p>
+                <p><i class="fas fa-clock"></i> Mon-Sat: 9AM - 8PM</p>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2025 Tesla Inc. All rights reserved. Tesla and related marks are trademarks of Tesla, Inc.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile Menu Toggle
+        const hamburger = document.getElementById('hamburger');
+        const nav = document.getElementById('nav');
+        
+        hamburger.addEventListener('click', () => {
+            nav.classList.toggle('active');
+            hamburger.classList.toggle('active');
+        });
+        
+        // Close menu when clicking on a link
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', () => {
+                nav.classList.remove('active');
+                hamburger.classList.remove('active');
+            });
+        });
+        
+        // Stripe Payment Integration
+        const stripe = Stripe('pk_test_51NcV7QSEWr4fV5RjG0NQv5sWbHq3cZ0iX6w6L4Y3sWvMq7Kt2Y8QdJv9rK1xXa2Z2X8sF4Qk1a5F0Z0');
+        const elements = stripe.elements();
+        const cardElement = elements.create('card');
+        
+        cardElement.mount('#card-element');
+        
+        const orderForm = document.getElementById('order-form');
+        
+        orderForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const {error, paymentMethod} = await stripe.createPaymentMethod({
+                type: 'card',
+                card: cardElement,
+                billing_details: {
+                    name: document.getElementById('card-holder').value
+                }
+            });
+            
+            if (error) {
+                alert(error.message);
+            } else {
+                alert('Payment successful! Your order has been placed.');
+                orderForm.reset();
+                cardElement.clear();
+                window.scrollTo({top: 0, behavior: 'smooth'});
+            }
+        });
+        
+        // Form Submission Handling
+        document.getElementById('partner-form')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Thank you for your partnership application! We will contact you soon.');
+            this.reset();
+        });
+        
+        // Header scroll effect
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('header');
+            if (window.scrollY > 50) {
+                header.style.padding = '10px 40px';
+                header.style.background = 'rgba(23, 26, 32, 0.95)';
+            } else {
+                header.style.padding = '20px 40px';
+                header.style.background = 'rgba(0, 0, 0, 0.7)';
+            }
+        });
+
+        // Language Translation
+        const translations = {
+            en: {
+                welcome: 'Welcome to My Site',
+                heroTitle: 'Electrify Your Journey',
+                heroText: 'Experience the future of driving with Tesla\'s premium lineup of electric vehicles',
+                modelSName: 'Model S',
+                modelSDesc: 'Plaid - The quickest car in production',
+                model3Name: 'Model 3',
+                model3Desc: 'Performance - Electric for everyone',
+                modelXName: 'Model X',
+                modelXDesc: 'Plaid - The ultimate family vehicle',
+                whyChoose: 'Why Choose Tesla Inc',
+                feature1Title: 'Instant Delivery',
+                feature1Text: 'Get your Tesla delivered within 48 hours with our premium delivery service',
+                feature2Title: 'Extended Warranty',
+                feature2Text: 'Enjoy up to 8 years of warranty on battery and drive unit',
+                feature3Title: 'Free Charging',
+                feature3Text: 'One year of free supercharging at any Tesla station',
+                feature4Title: 'Premium Service',
+                feature4Text: '24/7 customer support and mobile service technicians',
+                orderTitle: 'Order Your Tesla',
+                orderInfo1: 'Reserve Your Dream Car',
+                orderInfo2: 'Secure your Tesla with a fully refundable reservation fee. Our team will contact you within 24 hours to finalize your order and delivery details.',
+                orderInfo3: 'Experience the thrill of electric driving with zero emissions and cutting-edge technology.',
+                testimonialsTitle: 'Customer Experiences',
+                testimonial1: '"The buying experience at Tesla Inc was exceptional. Their team guided me through every step and my Model 3 was delivered within 2 days!"',
+                testimonial2: '"As a partner with Tesla Inc for over a year, I\'ve been impressed with their support and training. Our dealership has seen 200% growth in EV sales."',
+                testimonial3: '"The charging package and extended warranty made my purchase decision easy. My Model S has been flawless for 18 months and counting."',
+                footerTitle: 'Tesla Inc',
+                footerText: 'Premium Tesla dealership committed to accelerating the world\'s transition to sustainable energy through exceptional customer experiences.',
+                copyright: '&copy; 2025 Tesla Inc. All rights reserved. Tesla and related marks are trademarks of Tesla, Inc.'
+            },
+            de: {
+                welcome: 'Willkommen auf meiner Seite',
+                heroTitle: 'Elektrifiziere deine Reise',
+                heroText: 'Erleben Sie die Zukunft des Fahrens mit der Premium-Linie von Tesla Elektrofahrzeugen',
+                modelSName: 'Model S',
+                modelSDesc: 'Plaid - Das schnellste Auto in Produktion',
+                model3Name: 'Model 3',
+                model3Desc: 'Performance - Elektro für alle',
+                modelXName: 'Model X',
+                modelXDesc: 'Plaid - Das ultimative Familienfahrzeug',
+                whyChoose: 'Warum Tesla Inc wählen',
+                feature1Title: 'Sofortige Lieferung',
+                feature1Text: 'Erhalten Sie Ihr Tesla innerhalb von 48 Stunden mit unserem Premium-Lieferdienst',
+                feature2Title: 'Erweiterte Garantie',
+                feature2Text: 'Genießen Sie bis zu 8 Jahre Garantie auf Batterie und Antriebseinheit',
+                feature3Title: 'Kostenloses Laden',
+                feature3Text: 'Ein Jahr kostenloses Supercharging an jeder Tesla-Station',
+                feature4Title: 'Premium-Service',
+                feature4Text: '24/7 Kundendienst und mobile Servicetechniker',
+                orderTitle: 'Bestellen Sie Ihr Tesla',
+                orderInfo1: 'Reservieren Sie Ihr Wunschauto',
+                orderInfo2: 'Sichern Sie sich Ihr Tesla mit einer vollständig erstattungsfähigen Reservierungsgebühr. Unser Team wird Sie innerhalb von 24 Stunden kontaktieren, um Ihre Bestellung und Lieferdetails zu finalisieren.',
+                orderInfo3: 'Erleben Sie das Vergnügen des elektrischen Fahrens mit Null-Emissionen und Spitzen-Technologie.',
+                testimonialsTitle: 'Kunden-Erfahrungen',
+                testimonial1: '"Die Kauf-Erfahrung bei Tesla Inc war außergewöhnlich. Ihr Team hat mich bei jedem Schritt unterstützt und mein Model 3 wurde innerhalb von 2 Tagen geliefert!"',
+                testimonial2: '"Als Partner von Tesla Inc seit über einem Jahr bin ich beeindruckt von ihrer Unterstützung und Schulung. Unser Autohaus hat ein Wachstum von 200% im EV-Verkauf gesehen."',
+                testimonial3: '"Das Lade-Paket und die erweiterte Garantie haben meine Kaufentscheidung erleichtert. Mein Model S ist seit 18 Monaten einwandfrei."',
+                footerTitle: 'Tesla Inc',
+                footerText: 'Premium-Tesla-Händler, der sich verpflichtet hat, den Übergang der Welt zu nachhaltiger Energie durch außergewöhnliche Kundenerfahrungen zu beschleunigen.',
+                copyright: '&copy; 2025 Tesla Inc. Alle Rechte vorbehalten. Tesla und verwandte Marken sind Marken von Tesla, Inc.'
+            },
+            fr: {
+                welcome: 'Bienvenue sur mon site',
+                heroTitle: 'Électrifiez votre voyage',
+                heroText: 'Découvrez l\'avenir de la conduite avec la gamme premium de véhicules électriques Tesla',
+                modelSName: 'Model S',
+                modelSDesc: 'Plaid - La voiture la plus rapide en production',
+                model3Name: 'Model 3',
+                model3Desc: 'Performance - Électrique pour tous',
+                modelXName: 'Model X',
+                modelXDesc: 'Plaid - Le véhicule familial ultime',
+                whyChoose: 'Pourquoi choisir Tesla Inc',
+                feature1Title: 'Livraison instantanée',
+                feature1Text: 'Obtenez votre Tesla livré en 48 heures avec notre service de livraison premium',
+                feature2Title: 'Garantie prolongée',
+                feature2Text: 'Profitez d\'une garantie de jusqu\'à 8 ans sur la batterie et l\'unité de propulsion',
+                feature3Title: 'Recharge gratuite',
+                feature3Text: 'Une année de recharge gratuite sur n\'importe quelle station Tesla',
+                feature4Title: 'Service premium',
+                feature4Text: 'Support client 24/7 et techniciens de service mobile',
+                orderTitle: 'Commandez votre Tesla',
+                orderInfo1: 'Réservez votre voiture de rêve',
+                orderInfo2: 'Sécurisez votre Tesla avec des frais de réservation entièrement remboursables. Notre équipe vous contactera dans les 24 heures pour finaliser votre commande et les détails de livraison.',
+                orderInfo3: 'Vivez l\'excitation de la conduite électrique avec zéro émission et une technologie de pointe.',
+                testimonialsTitle: 'Expériences clients',
+                testimonial1: '"L\'expérience d\'achat chez Tesla Inc était exceptionnelle. Leur équipe m\'a guidé à chaque étape et mon Model 3 a été livré en 2 jours !"',
+                testimonial2: '"En tant que partenaire de Tesla Inc depuis plus d\'un an, j\'ai été impressionné par leur soutien et leur formation. Notre concession a vu une croissance de 200 % dans les ventes de VE."',
+                testimonial3: '"Le package de recharge et la garantie prolongée ont facilité ma décision d\'achat. Mon Model S est impeccable depuis 18 mois et plus."',
+                footerTitle: 'Tesla Inc',
+                footerText: 'Concessionnaire Tesla premium engagé à accélérer la transition mondiale vers une énergie durable grâce à des expériences clients exceptionnelles.',
+                copyright: '&copy; 2025 Tesla Inc. Tous droits réservés. Tesla et les marques associées sont des marques de Tesla, Inc.'
+            },
+            zh: {
+                welcome: '欢迎访问我的网站',
+                heroTitle: '点亮您的旅程',
+                heroText: '体验特斯拉高端电动车阵容带来的驾驶未来',
+                modelSName: 'Model S',
+                modelSDesc: 'Plaid - 生产中最快的汽车',
+                model3Name: 'Model 3',
+                model3Desc: '性能 - 适合所有人的电动车',
+                modelXName: 'Model X',
+                modelXDesc: 'Plaid - 终极家庭车辆',
+                whyChoose: '为什么选择特斯拉公司',
+                feature1Title: '即时交付',
+                feature1Text: '通过我们的高端交付服务在48小时内获得您的特斯拉',
+                feature2Title: '延长保修',
+                feature2Text: '享受电池和驱动单元长达8年的保修',
+                feature3Title: '免费充电',
+                feature3Text: '在任何特斯拉站免费充电一年',
+                feature4Title: '高端服务',
+                feature4Text: '24/7客户支持和移动服务技术人员',
+                orderTitle: '订购您的特斯拉',
+                orderInfo1: '预订您的梦想汽车',
+                orderInfo2: '通过完全可退还的预订费确保您的特斯拉。我们的团队将在24小时内联系您以完成订单和交付详情。',
+                orderInfo3: '体验零排放和尖端技术的电动驾驶乐趣。',
+                testimonialsTitle: '客户体验',
+                testimonial1: '"在特斯拉公司的购买体验非常出色。他们的团队在每个步骤上指导我，我的Model 3在2天内交付！"',
+                testimonial2: '"作为特斯拉公司一年的合作伙伴，我对他们的支持和培训印象深刻。我们的经销商在电动车销售中实现了200%的增长。"',
+                testimonial3: '"充电套餐和延长保修让我的购买决定变得容易。我的Model S已经无故障运行18个月了。"',
+                footerTitle: '特斯拉公司',
+                footerText: '致力于通过卓越的客户体验加速世界向可持续能源过渡的优质特斯拉经销商。',
+                copyright: '&copy; 2025 Tesla Inc. 保留所有权利。Tesla及相关标志为Tesla, Inc.的商标。'
+            },
+            it: {
+                welcome: 'Benvenuto sul mio sito',
+                heroTitle: 'Elettrifica il tuo viaggio',
+                heroText: 'Vivi il futuro della guida con la gamma premium di veicoli elettrici Tesla',
+                modelSName: 'Model S',
+                modelSDesc: 'Plaid - L\'auto più veloce in produzione',
+                model3Name: 'Model 3',
+                model3Desc: 'Performance - Elettrico per tutti',
+                modelXName: 'Model X',
+                modelXDesc: 'Plaid - Il veicolo familiare definitivo',
+                whyChoose: 'Perché scegliere Tesla Inc',
+                feature1Title: 'Consegna immediata',
+                feature1Text: 'Ottieni la tua Tesla consegnata entro 48 ore con il nostro servizio di consegna premium',
+                feature2Title: 'Garanzia estesa',
+                feature2Text: 'Goditi una garanzia fino a 8 anni sulla batteria e sull\'unità di trazione',
+                feature3Title: 'Ricarica gratuita',
+                feature3Text: 'Un anno di ricarica gratuita in qualsiasi stazione Tesla',
+                feature4Title: 'Servizio premium',
+                feature4Text: 'Supporto clienti 24/7 e tecnici di servizio mobile',
+                orderTitle: 'Ordina la tua Tesla',
+                orderInfo1: 'Riserva la tua auto dei sogni',
+                orderInfo2: 'Assicurati la tua Tesla con una tariffa di prenotazione completamente rimborsabile. Il nostro team ti contatterà entro 24 ore per finalizzare l\'ordine e i dettagli di consegna.',
+                orderInfo3: 'Vivi l\'emozione della guida elettrica con zero emissioni e tecnologia all\'avanguardia.',
+                testimonialsTitle: 'Esperienze dei clienti',
+                testimonial1: '"L\'esperienza di acquisto presso Tesla Inc è stata eccezionale. Il loro team mi ha guidato in ogni passo e il mio Model 3 è stato consegnato in 2 giorni!"',
+                testimonial2: '"Come partner di Tesla Inc da oltre un anno, sono rimasto impressionato dal loro supporto e formazione. La nostra concessionaria ha visto una crescita del 200% nelle vendite di VE."',
+                testimonial3: '"Il pacchetto di ricarica e la garanzia estesa hanno reso facile la mia decisione d\'acquisto. Il mio Model S è impeccabile da 18 mesi e oltre."',
+                footerTitle: 'Tesla Inc',
+                footerText: 'Concessionaria Tesla premium impegnata ad accelerare la transizione mondiale verso un\'energia sostenibile attraverso esperienze clienti eccezionali.',
+                copyright: '&copy; 2025 Tesla Inc. Tutti i diritti riservati. Tesla e marchi correlati sono marchi di Tesla, Inc.'
+            },
+            ru: {
+                welcome: 'Добро пожаловать на мой сайт',
+                heroTitle: 'Электрифицируйте ваше путешествие',
+                heroText: 'Погрузитесь в будущее вождения с премиальной линейкой электромобилей Tesla',
+                modelSName: 'Model S',
+                modelSDesc: 'Plaid - Самый быстрый автомобиль в производстве',
+                model3Name: 'Model 3',
+                model3Desc: 'Performance - Электромобиль для всех',
+                modelXName: 'Model X',
+                modelXDesc: 'Plaid - Идеальный семейный автомобиль',
+                whyChoose: 'Почему выбрать Tesla Inc',
+                feature1Title: 'Мгновенная доставка',
+                feature1Text: 'Получите свой Tesla в течение 48 часов с нашей премиальной службой доставки',
+                feature2Title: 'Расширенная гарантия',
+                feature2Text: 'Наслаждайтесь гарантией до 8 лет на батарею и силовой агрегат',
+                feature3Title: 'Бесплатная зарядка',
+                feature3Text: 'Год бесплатной зарядки на любой станции Tesla',
+                feature4Title: 'Премиум-обслуживание',
+                feature4Text: 'Поддержка клиентов 24/7 и мобильные сервисные техники',
+                orderTitle: 'Закажите ваш Tesla',
+                orderInfo1: 'Зарезервируйте свою мечту',
+                orderInfo2: 'Забронируйте свой Tesla с полностью возмещаемой платой за резервирование. Наша команда свяжется с вами в течение 24 часов для завершения заказа и деталей доставки.',
+                orderInfo3: 'Погрузитесь в удовольствие от электрической езды с нулевым выбросом и передовой технологией.',
+                testimonialsTitle: 'Отзывы клиентов',
+                testimonial1: '"Опыт покупки в Tesla Inc был исключительным. Их команда сопровождала меня на каждом этапе, и мой Model 3 был доставлен в течение 2 дней!"',
+                testimonial2: '"Как партнер Tesla Inc более года, я впечатлен их поддержкой и обучением. Наш дилерский центр увидел рост продаж электромобилей на 200%."',
+                testimonial3: '"Пакет зарядки и расширенная гарантия упростили мое решение о покупке. Мой Model S работает безупречно уже 18 месяцев и более."',
+                footerTitle: 'Tesla Inc',
+                footerText: 'Премиальный дилер Tesla,致力于通过卓越的客户体验加速世界向可持续能源的转型。',
+                copyright: '&copy; 2025 Tesla Inc. Все права защищены. Tesla и связанные торговые марки являются торговыми марками Tesla, Inc.'
+            }
+        };
+
+        function translatePage() {
+            const targetLang = document.getElementById('language-select').value;
+
+            // Update text based on language
+            document.querySelector('.hero h2').textContent = translations[targetLang].heroTitle;
+            document.querySelector('.hero p').textContent = translations[targetLang].heroText;
+            document.querySelectorAll('.model-card h3')[0].textContent = translations[targetLang].modelSName;
+            document.querySelectorAll('.model-card p')[0].textContent = translations[targetLang].modelSDesc;
+            document.querySelectorAll('.model-card h3')[1].textContent = translations[targetLang].model3Name;
+            document.querySelectorAll('.model-card p')[1].textContent = translations[targetLang].model3Desc;
+            document.querySelectorAll('.model-card h3')[2].textContent = translations[targetLang].modelXName;
+            document.querySelectorAll('.model-card p')[2].textContent = translations[targetLang].modelXDesc;
+            document.querySelector('.features .section-title h2').textContent = translations[targetLang].whyChoose;
+            document.querySelectorAll('.feature h3')[0].textContent = translations[targetLang].feature1Title;
+            document.querySelectorAll('.feature p')[0].textContent = translations[targetLang].feature1Text;
+            document.querySelectorAll('.feature h3')[1].textContent = translations[targetLang].feature2Title;
+            document.querySelectorAll('.feature p')[1].textContent = translations[targetLang].feature2Text;
+            document.querySelectorAll('.feature h3')[2].textContent = translations[targetLang].feature3Title;
+            document.querySelectorAll('.feature p')[2].textContent = translations[targetLang].feature3Text;
+            document.querySelectorAll('.feature h3')[3].textContent = translations[targetLang].feature4Title;
+            document.querySelectorAll('.feature p')[3].textContent = translations[targetLang].feature4Text;
+            document.querySelector('.order .section-title h2').textContent = translations[targetLang].orderTitle;
+            document.querySelectorAll('.order-info h3')[0].textContent = translations[targetLang].orderInfo1;
+            document.querySelectorAll('.order-info p')[0].textContent = translations[targetLang].orderInfo2;
+            document.querySelectorAll('.order-info p')[1].textContent = translations[targetLang].orderInfo3;
+            document.querySelector('.testimonials .section-title h2').textContent = translations[targetLang].testimonialsTitle;
+            document.querySelectorAll('.testimonial p')[0].textContent = translations[targetLang].testimonial1;
+            document.querySelectorAll('.testimonial p')[1].textContent = translations[targetLang].testimonial2;
+            document.querySelectorAll('.testimonial p')[2].textContent = translations[targetLang].testimonial3;
+            document.querySelectorAll('.footer-col h3')[0].textContent = translations[targetLang].footerTitle;
+            document.querySelectorAll('.footer-col p')[0].textContent = translations[targetLang].footerText;
+            document.querySelector('.copyright p').textContent = translations[targetLang].copyright;
+
+            // Update form labels and options (partial translation for simplicity)
+            document.querySelectorAll('.form-group label')[0].textContent = 'Select Model';
+            document.querySelectorAll('.form-group label')[1].textContent = 'Exterior Color';
+            document.querySelectorAll('.form-group label')[2].textContent = 'Interior';
+            document.querySelectorAll('.form-group label')[3].textContent = 'Wheels';
+            document.querySelectorAll('.form-group label')[4].textContent = 'Autopilot';
+            document.querySelectorAll('.form-group label')[5].textContent = 'Card Holder Name';
+            document.querySelectorAll('.payment-form h4')[0].textContent = 'Payment Details';
+        }
+    </script>
+</body>
+</html
